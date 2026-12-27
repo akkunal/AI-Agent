@@ -10,6 +10,12 @@ const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "https://e
 const withProvider = (content: string, provider?: string | null) =>
   provider ? `${content}\n\n— ${provider} · free-tier route` : content;
 
+type SearchUsage = { thisReply: number; used: number; remaining: number; limit: number; usedUsd: number; remainingUsd: number };
+
+const searchNote = (s?: SearchUsage | null) => s
+  ? `\nWeb search: ${s.thisReply} used for this reply. This month: ${s.used} of ${s.limit} used (about $${s.usedUsd.toFixed(2)}), ${s.remaining} left (about $${s.remainingUsd.toFixed(2)}). Estimate counted by this app; check the Brave dashboard for billing.`
+  : "";
+
 async function getJson(path: string) {
   const { data } = await supabase.auth.getSession();
   const res = await fetch(path, { headers: { Authorization: `Bearer ${data.session?.access_token || ""}` } });
@@ -106,7 +112,7 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Request failed");
       setConversationId(data.conversationId);
-      setMessages(m => [...m, { role: "assistant", content: withProvider(data.answer, data.provider) }]);
+      setMessages(m => [...m, { role: "assistant", content: withProvider(data.answer, data.provider) + searchNote(data.search) }]);
       // A new chat now exists; a failed list refresh shouldn't look like a failed reply.
       if (!conversationId) fetchChats().then(setChats).catch(() => {});
     } catch (e) {

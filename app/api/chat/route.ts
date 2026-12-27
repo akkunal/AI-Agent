@@ -1,7 +1,7 @@
 import { generateText, isStepCount } from "ai";
 import { NextRequest, NextResponse } from "next/server";
 import { availableProviders, getModel, type ProviderName } from "@/lib/models";
-import { calculatorTool, webSearchTool } from "@/lib/tools";
+import { calculatorTool, createWebSearchTool, searchUsage } from "@/lib/tools";
 import { supabaseForUser } from "@/lib/supabase";
 
 export const runtime = "nodejs";
@@ -60,6 +60,9 @@ export async function POST(request: NextRequest) {
     if (!providers.length) return NextResponse.json({ error: "No free model provider is configured. Add a Gemini or Groq API key." }, { status: 503 });
 
     const errors: string[] = [];
+    let searches = 0;
+    const webSearch = createWebSearchTool(supabase, user.id, () => { searches += 1; });
+    const today = new Date().toISOString().slice(0, 10);
     let answer = "";
     let selected: ProviderName | null = null;
     // Share one time budget so a slow first provider still leaves time for the next,
@@ -69,9 +72,9 @@ export async function POST(request: NextRequest) {
       try {
         const result = await generateText({
           model: getModel(provider),
-          instructions: SYSTEM,
+          instructions: `${SYSTEM}\nToday is ${today} (UTC).`,
           prompt,
-          tools: { webSearch: webSearchTool, calculator: calculatorTool },
+          tools: { webSearch, calculator: calculatorTool },
           stopWhen: isStepCount(Math.min(Math.max(Number(process.env.MAX_AGENT_STEPS || 5), 1), 8)),
           abortSignal: AbortSignal.timeout(timeoutMs)
         });
@@ -90,7 +93,8 @@ export async function POST(request: NextRequest) {
     ]);
     if (saveError) console.error("Message persistence failed:", saveError.message);
 
-    return NextResponse.json({ answer, conversationId: conversation, provider: selected });
+    const search = searches ? await searchUsage(supabase, searches) : null;
+    return NextResponse.json({ answer, conversationId: conversation, provider: selected, search });
   } catch (error) {
     console.error("Chat route error:", error);
     return NextResponse.json({ error: "The request could not be completed." }, { status: 500 });
