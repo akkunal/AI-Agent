@@ -8,7 +8,8 @@ export async function GET(request: NextRequest) {
   const supabase = supabaseForUser(token);
   const { data: { user } } = await supabase.auth.getUser(token);
   if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
-  const { data, error } = await supabase.from("messages").select("id,role,content,created_at").eq("conversation_id", id).eq("user_id", user.id).order("created_at", { ascending: true }).order("role", { ascending: false }).limit(100);
+  const { data, error } = await supabase.from("messages").select("id,role,content,model_provider,created_at").eq("conversation_id", id).eq("user_id", user.id).order("created_at", { ascending: false }).order("role", { ascending: true }).limit(100);
   if (error) return NextResponse.json({ error: "Could not load messages." }, { status: 500 });
-  return NextResponse.json({ messages: data });
+  // Newest 100, returned oldest-first.
+  return NextResponse.json({ messages: data.reverse() });
 }
