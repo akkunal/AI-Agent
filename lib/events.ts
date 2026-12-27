@@ -3,7 +3,7 @@ export type SearchUsage = { thisReply: number; used: number; remaining: number; 
 
 export type ChatEvent =
   | { type: "meta"; conversationId: string; memories: number; maxSteps: number }
-  | { type: "status"; state: "thinking" | "searching" | "tool" | "writing"; tool?: string; step: number; provider: string; model: string }
+  | { type: "status"; state: "thinking" | "searching" | "reading" | "tool" | "writing"; tool?: string; step: number; provider: string; model: string }
   | { type: "reset" }
   | { type: "text"; text: string }
   | { type: "provider-failed"; provider: string }

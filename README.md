@@ -37,7 +37,7 @@ No model files are downloaded.
 ## 2. Configure Supabase
 
 1. Create a project at https://supabase.com/dashboard.
-2. Open SQL Editor and run `supabase/schema.sql`.
+2. Open SQL Editor and run `supabase/schema.sql`, then `supabase/documents.sql` (document search; needs the Gemini key).
 3. In Authentication > Providers, enable Email.
 4. Create your own account (and any other 1–4 permitted accounts).
 5. Disable public sign-ups after creating the permitted accounts. If you do not disable sign-ups, anyone may attempt to register.

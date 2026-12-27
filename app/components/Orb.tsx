@@ -1,9 +1,10 @@
-export type OrbState = "idle" | "thinking" | "searching" | "tool" | "writing" | "done" | "error";
+export type OrbState = "idle" | "thinking" | "searching" | "reading" | "tool" | "writing" | "done" | "error";
 
 export const STATE_LABEL: Record<OrbState, string> = {
   idle: "Ready",
   thinking: "Thinking",
   searching: "Searching the web",
+  reading: "Searching your documents",
   tool: "Calculating",
   writing: "Preparing your answer",
   done: "Completed",

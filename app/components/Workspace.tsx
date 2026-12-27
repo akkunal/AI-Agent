@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { api, fetchChats, fetchMessages, streamChat, type Chat, type Msg, type Status } from "../client";
+import Documents from "./Documents";
 import IntelPanel, { IDLE, type Activity } from "./IntelPanel";
 import Memories from "./Memories";
 import { Logo, Orb, STATE_LABEL } from "./Orb";
@@ -8,7 +9,7 @@ import Sidebar, { providerName } from "./Sidebar";
 
 const SUGGESTIONS = [
   { title: "Research something", hint: "Search the web with sources", prompt: "Search the web and give me sources on: " },
-  { title: "Analyse a document", hint: "Paste text to review", prompt: "Analyse this text and summarise the key points:\n\n" },
+  { title: "Analyse a document", hint: "Upload a file and ask", prompt: "Summarise the key points of my latest document.", documents: true },
   { title: "Solve a problem", hint: "Work through it step by step", prompt: "Help me solve this problem step by step: " },
   { title: "Build something", hint: "Plan it, then make it", prompt: "Help me plan and build: " }
 ];
@@ -45,6 +46,7 @@ export default function Workspace({ email }: { email: string }) {
   const [panelChoice, setPanelChoice] = useState<boolean | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [memoriesOpen, setMemoriesOpen] = useState(false);
+  const [documentsOpen, setDocumentsOpen] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   const request = useRef<AbortController | null>(null);
@@ -124,9 +126,10 @@ export default function Workspace({ email }: { email: string }) {
     }
   }
 
-  function suggest(prompt: string) {
+  function suggest({ prompt, documents }: (typeof SUGGESTIONS)[number]) {
     setInput(prompt);
-    composer.current?.focus();
+    if (documents) setDocumentsOpen(true);
+    else composer.current?.focus();
   }
 
   const health = !status ? "—"
@@ -135,7 +138,7 @@ export default function Workspace({ email }: { email: string }) {
 
   return (
     <div className={`app${panelOpen ? " with-panel" : ""}`}>
-      <Sidebar open={menuOpen} chats={chats} activeId={conversationId} locked={locked} email={email} status={status} failed={failed} onOpenChat={openChat} onMemories={() => { setMenuOpen(false); setMemoriesOpen(true); }} />
+      <Sidebar open={menuOpen} chats={chats} activeId={conversationId} locked={locked} email={email} status={status} failed={failed} onOpenChat={openChat} onMemories={() => { setMenuOpen(false); setMemoriesOpen(true); }} onDocuments={() => { setMenuOpen(false); setDocumentsOpen(true); }} />
 
       <main className="workspace" onClick={() => menuOpen && setMenuOpen(false)}>
         <div className="topbar">
@@ -153,7 +156,7 @@ export default function Workspace({ email }: { email: string }) {
               <p className="muted">What would you like to explore today?</p>
               <div className="suggestions">
                 {SUGGESTIONS.map((s) => (
-                  <button key={s.title} className="glass" onClick={() => suggest(s.prompt)}><strong>{s.title}</strong><span>{s.hint}</span></button>
+                  <button key={s.title} className="glass" onClick={() => suggest(s)}><strong>{s.title}</strong><span>{s.hint}</span></button>
                 ))}
               </div>
             </div>
@@ -181,6 +184,7 @@ export default function Workspace({ email }: { email: string }) {
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
             />
             <div className="composer-bar">
+              <button type="button" className="toggle" onClick={() => setDocumentsOpen(true)}>+ Documents</button>
               <button type="button" className="toggle" aria-pressed={useSearch && status?.search !== false} disabled={status?.search === false} onClick={() => setUseSearch(!useSearch)}>
                 Web search {useSearch && status?.search !== false ? "on" : "off"}
               </button>
@@ -192,6 +196,7 @@ export default function Workspace({ email }: { email: string }) {
       </main>
 
       {panelOpen && <IntelPanel activity={activity} health={health} />}
+      {documentsOpen && <Documents onClose={() => setDocumentsOpen(false)} />}
       {memoriesOpen && <Memories onClose={() => setMemoriesOpen(false)} />}
     </div>
   );

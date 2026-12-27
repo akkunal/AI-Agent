@@ -13,7 +13,7 @@ export type Activity = {
 
 export const IDLE: Activity = { state: "idle", step: 0, maxSteps: 5, memories: null };
 
-const TOOL_NAMES: Record<string, string> = { webSearch: "Brave Search", calculator: "Calculator" };
+const TOOL_NAMES: Record<string, string> = { webSearch: "Brave Search", searchDocuments: "Your documents", calculator: "Calculator" };
 
 export default function IntelPanel({ activity, health }: { activity: Activity; health: string }) {
   const rows = [

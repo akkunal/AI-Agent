@@ -23,9 +23,10 @@ type Props = {
   failed: string[];
   onOpenChat: (id: string) => void;
   onMemories: () => void;
+  onDocuments: () => void;
 };
 
-export default function Sidebar({ open, chats, activeId, locked, email, status, failed, onOpenChat, onMemories }: Props) {
+export default function Sidebar({ open, chats, activeId, locked, email, status, failed, onOpenChat, onMemories, onDocuments }: Props) {
   const [query, setQuery] = useState("");
   const shown = chats.filter((c) => c.title.toLowerCase().includes(query.trim().toLowerCase()));
 
@@ -41,6 +42,7 @@ export default function Sidebar({ open, chats, activeId, locked, email, status, 
         ))}
         {!shown.length && <span className="muted section-label">{query ? "No matches" : "No conversations yet"}</span>}
       </nav>
+      <button className="btn" onClick={onDocuments}>Documents</button>
       <button className="btn" onClick={onMemories}>Saved memories</button>
       <div className="sidebar-foot">
         {status?.providers.map((p) => (
